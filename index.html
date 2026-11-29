@@ -177,12 +177,42 @@ document.getElementById("url").value=await navigator.clipboard.readText();
 document.getElementById("message").textContent="Please paste your link manually.";
 }
 }
+
 function searchLink(){
-let url=document.getElementById("url").value.trim();
-if(!url || !/^https?:\/\/(www\.)?instagram\.com\//i.test(url)){
-document.getElementById("message").textContent="Please enter a valid Instagram URL.";
+const input=document.getElementById("url");
+const message=document.getElementById("message");
+const value=input.value.trim();
+
+if(!value){
+message.textContent="Please paste an Instagram link first.";
 return;
 }
+
+try{
+const parsed=new URL(value);
+
+if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(parsed.hostname.toLowerCase())){
+throw new Error("Invalid domain");
+}
+
+if(parsed.protocol!=="https:"){
+throw new Error("Invalid protocol");
+}
+
+const path=parsed.pathname.split("/").filter(Boolean);
+const allowed=["p","reel","reels","tv"];
+
+if(path.length<2 || !allowed.includes(path[0].toLowerCase())){
+message.textContent="Please enter a valid public Instagram post or Reel link.";
+return;
+}
+
+message.textContent="Valid Instagram link! Download service is not connected yet.";
+}catch(error){
+message.textContent="Invalid link. Please enter a valid Instagram URL.";
+}
+  }
+  
 document.getElementById("message").textContent="The download service is not connected yet. Please check back later.";
 }
 </script>
