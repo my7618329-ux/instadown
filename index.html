@@ -183,10 +183,17 @@ document.getElementById("message").textContent="Please paste your link manually.
 }
 }
 
+
 function searchLink(){
 const input=document.getElementById("url");
 const message=document.getElementById("message");
+const result=document.getElementById("result");
+const title=document.getElementById("resultTitle");
+const description=document.getElementById("resultDescription");
+const openLink=document.getElementById("openInstagram");
+
 const value=input.value.trim();
+result.style.display="none";
 
 if(!value){
 message.textContent="Please paste an Instagram link first.";
@@ -195,31 +202,38 @@ return;
 
 try{
 const parsed=new URL(value);
+const host=parsed.hostname.toLowerCase();
 
-if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(parsed.hostname.toLowerCase())){
-throw new Error("Invalid domain");
+if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(host) || parsed.protocol!=="https:"){
+throw new Error("Invalid URL");
 }
 
-if(parsed.protocol!=="https:"){
-throw new Error("Invalid protocol");
+const parts=parsed.pathname.split("/").filter(Boolean);
+const type=parts[0]?.toLowerCase();
+const shortcode=parts[1];
+
+const types={
+reel:"Instagram Reel",
+reels:"Instagram Reel",
+p:"Instagram Post",
+tv:"Instagram Video"
+};
+
+if(!types[type] || !shortcode){
+throw new Error("Unsupported URL");
 }
 
-const path=parsed.pathname.split("/").filter(Boolean);
-const allowed=["p","reel","reels","tv"];
+message.textContent="Instagram link successfully identified!";
+title.textContent=types[type]+" Detected";
+description.textContent="Your link is valid. You can open the original public content on Instagram.";
+openLink.href=parsed.origin+parsed.pathname;
+result.style.display="block";
 
-if(path.length<2 || !allowed.includes(path[0].toLowerCase())){
-message.textContent="Please enter a valid public Instagram post or Reel link.";
-return;
-}
-
-message.textContent="Valid Instagram link! Download service is not connected yet.";
 }catch(error){
-message.textContent="Invalid link. Please enter a valid Instagram URL.";
+message.textContent="Invalid or unsupported Instagram link. Please check your URL.";
 }
   }
   
-document.getElementById("message").textContent="The download service is not connected yet. Please check back later.";
-}
 </script>
 </body>
   </html>
