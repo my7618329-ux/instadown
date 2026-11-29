@@ -184,6 +184,7 @@ document.getElementById("message").textContent="Please paste your link manually.
 }
 
 
+
 function searchLink(){
 const input=document.getElementById("url");
 const message=document.getElementById("message");
@@ -204,35 +205,36 @@ try{
 const parsed=new URL(value);
 const host=parsed.hostname.toLowerCase();
 
-if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(host) || parsed.protocol!=="https:"){
+if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(host)||parsed.protocol!=="https:"){
 throw new Error("Invalid URL");
 }
 
 const parts=parsed.pathname.split("/").filter(Boolean);
 const type=parts[0]?.toLowerCase();
-const shortcode=parts[1];
 
-const types={
-reel:"Instagram Reel",
-reels:"Instagram Reel",
-p:"Instagram Post",
-tv:"Instagram Video"
-};
+let contentType="";
 
-if(!types[type] || !shortcode){
+if((type==="reel"||type==="reels"||type==="p"||type==="tv")&&parts[1]){
+contentType=type==="reel"||type==="reels"?"Instagram Reel":"Instagram Video";
+}
+else if(type==="stories"&&parts.length>=3){
+contentType="Instagram Story";
+}
+else{
 throw new Error("Unsupported URL");
 }
 
 message.textContent="Instagram link successfully identified!";
-title.textContent=types[type]+" Detected";
-description.textContent="Your link is valid. You can open the original public content on Instagram.";
+title.textContent=contentType+" Detected";
+description.textContent="Link identified. Access and downloading depend on account permissions and supported content.";
 openLink.href=parsed.origin+parsed.pathname;
 result.style.display="block";
 
 }catch(error){
-message.textContent="Invalid or unsupported Instagram link. Please check your URL.";
+message.textContent="Invalid or unsupported Instagram link.";
 }
-  }
+}
+  
   
 </script>
 </body>
