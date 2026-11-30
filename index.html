@@ -188,55 +188,92 @@ document.getElementById("message").textContent="Please paste your link manually.
 
 
 
-function searchLink(){
-const input=document.getElementById("url");
-const message=document.getElementById("message");
-const result=document.getElementById("result");
-const title=document.getElementById("resultTitle");
-const description=document.getElementById("resultDescription");
-const openLink=document.getElementById("openInstagram");
 
-const value=input.value.trim();
-result.style.display="none";
+async function searchLink() {
+  const input = document.getElementById("url");
+  const message = document.getElementById("message");
+  const result = document.getElementById("result");
+  const title = document.getElementById("resultTitle");
+  const description = document.getElementById("resultDescription");
+  const openLink = document.getElementById("openInstagram");
+  const video = document.getElementById("mediaPreview");
+  const downloadButton = document.getElementById("downloadButton");
 
-if(!value){
-message.textContent="Please paste an Instagram link first.";
-return;
-}
+  const value = input.value.trim();
 
-try{
-const parsed=new URL(value);
-const host=parsed.hostname.toLowerCase();
+  result.style.display = "none";
+  video.style.display = "none";
+  downloadButton.style.display = "none";
 
-if(!["instagram.com","www.instagram.com","m.instagram.com"].includes(host)||parsed.protocol!=="https:"){
-throw new Error("Invalid URL");
-}
+  if (!value) {
+    message.textContent = "Please paste an Instagram link first.";
+    return;
+  }
 
-const parts=parsed.pathname.split("/").filter(Boolean);
-const type=parts[0]?.toLowerCase();
+  try {
+    const parsed = new URL(value);
 
-let contentType="";
+    if (
+      parsed.protocol !== "https:" ||
+      !["instagram.com", "www.instagram.com", "m.instagram.com"].includes(parsed.hostname)
+    ) {
+      throw new Error("Invalid Instagram URL");
+    }
 
-if((type==="reel"||type==="reels"||type==="p"||type==="tv")&&parts[1]){
-contentType=type==="reel"||type==="reels"?"Instagram Reel":"Instagram Video";
-}
-else if(type==="stories"&&parts.length>=3){
-contentType="Instagram Story";
-}
-else{
-throw new Error("Unsupported URL");
-}
+    message.textContent = "Please wait... Fetching your video.";
 
-message.textContent="Instagram link successfully identified!";
-title.textContent=contentType+" Detected";
-description.textContent="Link identified. Access and downloading depend on account permissions and supported content.";
-openLink.href=parsed.origin+parsed.pathname;
-result.style.display="block";
+    const response = await fetch(
+      INSTADOWN_API + "/api/media?url=" + encodeURIComponent(value)
+    );
 
-}catch(error){
-message.textContent="Invalid or unsupported Instagram link.";
-}
-}
+    const payload = await response.json();
+
+    if (!response.ok || !payload.success) {
+      throw new Error(payload.message || "Unable to fetch media.");
+    }
+
+    function findVideoUrl(obj) {
+      if (!obj || typeof obj !== "object") return null;
+
+      if (typeof obj.video_url === "string" && obj.video_url.startsWith("https://")) {
+        return obj.video_url;
+      }
+
+      for (const key in obj) {
+        const found = findVideoUrl(obj[key]);
+        if (found) return found;
+      }
+
+      return null;
+    }
+
+    const mediaUrl = findVideoUrl(payload.data);
+
+    if (!mediaUrl) {
+      throw new Error("Video link not found in API response.");
+    }
+
+    message.textContent = "Video found successfully!";
+    title.textContent = "Instagram Video Ready";
+    description.textContent = "Your video is ready to preview.";
+    openLink.href = parsed.origin + parsed.pathname;
+
+    video.src = mediaUrl;
+    video.style.display = "block";
+
+    downloadButton.href = mediaUrl;
+    downloadButton.target = "_blank";
+    downloadButton.removeAttribute("download");
+    downloadButton.textContent = "Download Video";
+    downloadButton.style.display = "inline-block";
+
+    result.style.display = "block";
+
+  } catch (error) {
+    message.textContent = error.message || "Something went wrong.";
+  }
+  }
+  
   
  const INSTADOWN_API = "https://crimson-tree-b1b3.mohityad9329.workers.dev"; 
 </script>
