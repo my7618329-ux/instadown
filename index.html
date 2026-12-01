@@ -12,9 +12,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;color:#202039;background:#f8f8fc;line-height:1.65}
 header{background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
-nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+nav{max-width:1100px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 .logo{font-size:26px;font-weight:800;color:#5635f5;text-decoration:none}
-.navlinks{display:flex;gap:18px;flex-wrap:wrap}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .navlinks a{color:#333;text-decoration:none;font-size:14px}
 .hero{text-align:center;padding:55px 18px 40px;background:linear-gradient(135deg,#f0edff,#fff)}
 .tag{color:#5635f5;font-weight:bold;font-size:13px;letter-spacing:1px}
@@ -53,7 +53,8 @@ footer{background:#201b39;color:#fff;margin-top:45px;padding:38px 20px}
 .footer-links a{color:#ddd;text-decoration:none;font-size:14px}
 footer p{color:#c6c2d4;font-size:13px}
 @media(max-width:650px){
- h1{font-size:28px}.navlinks{gap:9px}.navlinks a{font-size:12px}
+ nav{justify-content:center;padding:10px 12px}.logo{font-size:23px}.navlinks{width:100%;justify-content:center;gap:8px 13px}.navlinks a{font-size:12px}
+ h1{font-size:28px}
  .cards{grid-template-columns:1fr}.downloader{padding:16px}
  .inputrow{flex-direction:column}.tabs{gap:7px}
  .tab{font-size:13px;padding:11px 3px}
@@ -137,7 +138,6 @@ footer p{color:#c6c2d4;font-size:13px}
 <div class="footer-links">
 <a href="index.html">Home</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="disclaimer.html">Disclaimer</a>
 </div>
-<p>Support: mohityad9329@gmail.com</p>
 <p style="margin-top:18px">© 2026 InstaDown. All rights reserved.</p>
 </div></footer>
 
@@ -177,31 +177,52 @@ function validInstagramUrl(value) {
 function collectMedia(root) {
   const found = [];
   const seen = new Set();
-  const urlKeys = ["video_url","media_url","display_url","image_url","profile_pic_url","profile_picture_url","url","src"];
+  const priority = ["video_url", "media_url", "display_url", "image_url", "profile_pic_url", "profile_picture_url", "url", "src"];
+
   function walk(obj, inheritedType) {
     if (!obj) return;
     if (Array.isArray(obj)) {
-      obj.forEach(x => walk(x, inheritedType));
+      obj.forEach(item => walk(item, inheritedType));
       return;
     }
     if (typeof obj !== "object") return;
+
     const type = String(obj.type || obj.media_type || obj.content_type || inheritedType || "").toLowerCase();
-    for (const key of urlKeys) {
+    let chosen = null;
+    let chosenKey = "";
+
+    for (const key of priority) {
       const value = obj[key];
-      if (typeof value === "string" && /^https:\/\/(scontent|instagram|download|.*cdninstagram|.*fbcdn)/i.test(value)) {
-        const isVideo = /video|mp4/i.test(type) || key === "video_url";
-        const isImage = /image|photo|carousel|picture/i.test(type) || ["display_url","image_url","profile_pic_url","profile_picture_url"].includes(key);
-        const kind = isVideo ? "video" : (isImage ? "image" : "unknown");
-        if (!seen.has(value)) {
-          seen.add(value);
-          found.push({url:value, kind});
-        }
+      if (typeof value === "string" &&
+          /^https:\/\/(scontent|instagram|download|.*cdninstagram|.*fbcdn)/i.test(value)) {
+        chosen = value;
+        chosenKey = key;
+        break;
       }
     }
-    Object.keys(obj).forEach(k => {
-      if (obj[k] && typeof obj[k] === "object") walk(obj[k], type);
+
+    if (chosen) {
+      const isVideo = /video|mp4/i.test(type) || chosenKey === "video_url";
+      const isImage = /image|photo|carousel|picture/i.test(type) ||
+        ["display_url", "image_url", "profile_pic_url", "profile_picture_url"].includes(chosenKey);
+      const kind = isVideo ? "video" : (isImage ? "image" : "unknown");
+      const normalized = chosen.split("?")[0];
+      if (!seen.has(normalized)) {
+        seen.add(normalized);
+        found.push({url: chosen, kind});
+      }
+      // This object describes one media item. Do not count its alternate
+      // URL/thumbnail fields or nested metadata as additional media cards.
+      return;
+    }
+
+    // Only recurse into objects that are wrappers or collections.
+    Object.keys(obj).forEach(key => {
+      const child = obj[key];
+      if (child && typeof child === "object") walk(child, type);
     });
   }
+
   walk(root, "");
   return found;
 }
@@ -226,7 +247,7 @@ async function getJson(path) {
   return payload.data !== undefined && payload.data !== null ? payload.data : payload;
 }
 
-async function makeDownload(mediaUrl, kind, filename) {
+async function makeDownload(mediaUrl, kind) {
   const type = kind === "video" ? "video" : "image";
   const query = "?url=" + encodeURIComponent(mediaUrl) + "&type=" + type;
   const payload = await getJson("/api/download" + query);
@@ -258,6 +279,13 @@ function renderMedia(items, originalUrl, label) {
       media.loading = "lazy";
     }
     media.src = item.url;
+    media.onerror = () => {
+      media.style.display = "none";
+      const note = document.createElement("p");
+      note.textContent = "Preview unavailable. You can still try preparing the download.";
+      note.style.cssText = "padding:18px 8px;color:#777;font-size:13px";
+      card.insertBefore(note, card.firstChild);
+    };
     card.appendChild(media);
     const btn = document.createElement("a");
     btn.href = "#";
@@ -267,9 +295,13 @@ function renderMedia(items, originalUrl, label) {
       btn.textContent = "Preparing...";
       btn.style.pointerEvents = "none";
       try {
-        const downloadUrl = await makeDownload(item.url, item.kind, "instadown-" + (index+1));
-        window.open(downloadUrl, "_blank", "noopener");
-        btn.textContent = "Download Ready — Opened";
+        const downloadUrl = await makeDownload(item.url, item.kind);
+        // Avoid popup blockers: turn the same button into a real download link.
+        btn.href = downloadUrl;
+        btn.target = "_blank";
+        btn.rel = "noopener noreferrer";
+        btn.textContent = "Download File";
+        btn.style.pointerEvents = "auto";
       } catch(err) {
         btn.textContent = "Try Download Again";
         alert(err.message);
@@ -319,9 +351,11 @@ async function searchLink() {
         items = items.filter(x => x.kind !== "unknown");
       }
       if (selected === "Photo") items = items.filter(x => x.kind !== "video");
-      if (selected === "Video" || selected === "Reels") items = items.filter(x => x.kind === "video");
-      if (!items.length && (selected === "Video" || selected === "Reels")) {
-        items = collectMedia(payload).filter(x => x.kind !== "image");
+      if (selected === "Video" || selected === "Reels") {
+        items = items.filter(x => x.kind === "video").slice(0, 1);
+        if (!items.length) {
+          items = collectMedia(payload).filter(x => x.kind !== "image").slice(0, 1);
+        }
       }
       if (!items.length) throw new Error("No supported media found for this link. Check the link type or try another public post.");
       const label = selected === "Stories" ? "Story" : selected === "Highlights" ? "Highlight" : selected;
