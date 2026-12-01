@@ -97,7 +97,9 @@ h1{font-size:29px}
 <p id="resultDescription"></p>
 <a id="openInstagram" href="#" target="_blank" rel="noopener" style="color:#5635f5;font-weight:bold;">Open on Instagram</a>
  <video id="mediaPreview" controls playsinline style="display:none;width:100%;max-width:450px;border-radius:12px;margin:15px auto;"></video>
-
+<img id="imagePreview"
+src=""
+style="display:none;width:100%;max-width:450px;border-radius:12px;margin:15px auto;">
 <a id="downloadButton" href="#" download style="display:none;background:#5635f5;color:white;padding:12px 25px;border-radius:8px;text-decoration:none;font-weight:bold;">Download Now</a>
   </div>
 </div>
@@ -189,6 +191,7 @@ document.getElementById("message").textContent="Please paste your link manually.
 
 
 
+
 async function searchLink() {
   const input = document.getElementById("url");
   const message = document.getElementById("message");
@@ -197,12 +200,16 @@ async function searchLink() {
   const description = document.getElementById("resultDescription");
   const openLink = document.getElementById("openInstagram");
   const video = document.getElementById("mediaPreview");
+  const image = document.getElementById("imagePreview");
   const downloadButton = document.getElementById("downloadButton");
 
   const value = input.value.trim();
 
   result.style.display = "none";
   video.style.display = "none";
+  image.style.display = "none";
+  video.removeAttribute("src");
+  image.removeAttribute("src");
   downloadButton.style.display = "none";
 
   if (!value) {
@@ -220,7 +227,7 @@ async function searchLink() {
       throw new Error("Invalid Instagram URL");
     }
 
-    message.textContent = "Please wait... Fetching your video.";
+    message.textContent = "Fetching your media. Please wait...";
 
     const response = await fetch(
       INSTADOWN_API + "/api/media?url=" + encodeURIComponent(value)
@@ -232,47 +239,60 @@ async function searchLink() {
       throw new Error(payload.message || "Unable to fetch media.");
     }
 
-    function findVideoUrl(obj) {
-      if (!obj || typeof obj !== "object") return null;
+    const data = payload.data;
+    let mediaUrl = null;
+    let mediaType = data.media_type;
 
-      if (typeof obj.video_url === "string" && obj.video_url.startsWith("https://")) {
-        return obj.video_url;
+    if (mediaType === "video" && data.video_url) {
+      mediaUrl = data.video_url;
+    } else if (
+      (mediaType === "image" || mediaType === "carousel") &&
+      Array.isArray(data.slides)
+    ) {
+      const firstMedia = data.slides.find(
+        item => item.url && item.url.startsWith("https://")
+      );
+
+      if (firstMedia) {
+        mediaUrl = firstMedia.url;
+        mediaType = firstMedia.type || mediaType;
       }
-
-      for (const key in obj) {
-        const found = findVideoUrl(obj[key]);
-        if (found) return found;
-      }
-
-      return null;
     }
-
-    const mediaUrl = findVideoUrl(payload.data);
 
     if (!mediaUrl) {
-      throw new Error("Video link not found in API response.");
+      throw new Error("Media link not found. Please try another public post.");
     }
 
-    message.textContent = "Video found successfully!";
-    title.textContent = "Instagram Video Ready";
-    description.textContent = "Your video is ready to preview.";
+    title.textContent = mediaType === "image"
+      ? "Instagram Photo Ready"
+      : "Instagram Video Ready";
+
+    description.textContent = "Your media is ready.";
     openLink.href = parsed.origin + parsed.pathname;
 
-    video.src = mediaUrl;
-    video.style.display = "block";
+    if (mediaType === "image") {
+      image.src = mediaUrl;
+      image.style.display = "block";
+      downloadButton.textContent = "Download Photo";
+    } else {
+      video.src = mediaUrl;
+      video.style.display = "block";
+      downloadButton.textContent = "Download Video";
+    }
 
     downloadButton.href = mediaUrl;
     downloadButton.target = "_blank";
     downloadButton.removeAttribute("download");
-    downloadButton.textContent = "Download Video";
     downloadButton.style.display = "inline-block";
 
     result.style.display = "block";
+    message.textContent = "Media found successfully!";
 
   } catch (error) {
     message.textContent = error.message || "Something went wrong.";
   }
-  }
+        }
+  
   
   
  const INSTADOWN_API = "https://crimson-tree-b1b3.mohityad9329.workers.dev"; 
