@@ -280,7 +280,7 @@ function renderMedia(items, originalUrl, label) {
       media.style.maxHeight = label === "Profile Picture" ? "420px" : "360px";
       media.style.objectFit = label === "Profile Picture" ? "contain" : "contain";
     }
-    media.src = item.url;
+    media.src = item.previewUrl || item.url;
     media.onerror = () => {
       media.style.display = "none";
       const note = document.createElement("p");
@@ -292,25 +292,30 @@ function renderMedia(items, originalUrl, label) {
     const btn = document.createElement("a");
     btn.href = "#";
     btn.textContent = label === "Profile Picture" ? "Download DP" : (item.kind === "video" ? "Download Video" : "Download Photo");
-    btn.addEventListener("click", async ev => {
-      ev.preventDefault();
-      btn.textContent = "Preparing download...";
-      btn.style.pointerEvents = "none";
-      try {
-        const downloadUrl = await makeDownload(item.url, item.kind);
-        // Avoid popup blockers: turn the same button into a real download link.
-        btn.href = downloadUrl;
-        btn.target = "_blank";
-        btn.rel = "noopener noreferrer";
-        btn.textContent = "Tap to Download";
-        btn.style.pointerEvents = "auto";
-      } catch(err) {
-        btn.textContent = "Try Download Again";
-        alert(err.message);
-      } finally {
-        btn.style.pointerEvents = "auto";
-      }
-    });
+    if (item.downloadUrl) {
+      // The DP downloader URL is also used as the preview source.
+      btn.href = item.downloadUrl;
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+    } else {
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        btn.textContent = "Preparing download...";
+        btn.style.pointerEvents = "none";
+        try {
+          const downloadUrl = await makeDownload(item.url, item.kind);
+          btn.href = downloadUrl;
+          btn.target = "_blank";
+          btn.rel = "noopener noreferrer";
+          btn.textContent = "Tap to Download";
+        } catch(err) {
+          btn.textContent = "Try Download Again";
+          alert(err.message);
+        } finally {
+          btn.style.pointerEvents = "auto";
+        }
+      });
+    }
     card.appendChild(btn);
     grid.appendChild(card);
   });
@@ -340,7 +345,13 @@ async function searchLink() {
       }
       payload = await getJson("/api/dp?username=" + encodeURIComponent(username));
       const items = collectMedia(payload).map(x => ({...x,kind:"image"}));
-      renderMedia(items, originalUrl, "Profile Picture");
+      if (!items.length) throw new Error("DP image URL was not returned by the API.");
+      // Instagram's temporary avatar URL may fail when loaded directly in a browser.
+      // Ask IGramAPI for its downloadable image URL and use that for both preview and download.
+      const stableImageUrl = await makeDownload(items[0].url, "image");
+      items[0].previewUrl = stableImageUrl;
+      items[0].downloadUrl = stableImageUrl;
+      renderMedia([items[0]], originalUrl, "Profile Picture");
     } else {
       if (!validInstagramUrl(value)) throw new Error("Please enter a valid Instagram URL starting with https://www.instagram.com/");
       let route = "/api/media?url=" + encodeURIComponent(value);
