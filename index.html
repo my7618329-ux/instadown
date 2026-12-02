@@ -33,7 +33,7 @@ button:disabled{opacity:.6;cursor:wait}
 #message{text-align:center;color:#68687c;margin-top:14px;font-size:14px;overflow-wrap:anywhere}
 #result{display:none;background:#f3f0ff;padding:18px;border-radius:10px;margin-top:15px}
 #resultTitle,#resultDescription{text-align:center}
-#openInstagram{display:block;text-align:center;color:#5635f5;font-weight:bold;margin:8px}
+#openInstagram{display:none}
 .media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 .media-card{background:white;border:1px solid #e5e0fa;border-radius:12px;padding:10px;text-align:center;min-width:0}
 .media-card img,.media-card video{width:100%;max-height:360px;object-fit:contain;border-radius:8px;background:#eee}
@@ -92,7 +92,6 @@ footer p{color:#c6c2d4;font-size:13px}
 <div id="result">
 <h3 id="resultTitle"></h3>
 <p id="resultDescription"></p>
-<a id="openInstagram" href="#" target="_blank" rel="noopener noreferrer">Open on Instagram</a>
 <div id="mediaGrid" class="media-grid"></div>
 </div>
 </div>
@@ -265,8 +264,6 @@ function renderMedia(items, originalUrl, label) {
   document.getElementById("resultTitle").textContent = label + " Ready";
   document.getElementById("resultDescription").textContent =
     usable.length > 1 ? usable.length + " media items found. Download each item separately." : "Preview the media and use its download button.";
-  const open = document.getElementById("openInstagram");
-  open.href = originalUrl;
   usable.forEach((item, index) => {
     const card = document.createElement("div");
     card.className = "media-card";
@@ -275,8 +272,13 @@ function renderMedia(items, originalUrl, label) {
       media.controls = true;
       media.playsInline = true;
     } else {
-      media.alt = "Instagram media preview " + (index + 1);
-      media.loading = "lazy";
+      media.alt = label === "Profile Picture" ? "Instagram profile picture" : "Instagram media preview " + (index + 1);
+      media.loading = "eager";
+      media.referrerPolicy = "no-referrer";
+      media.style.display = "block";
+      media.style.width = "100%";
+      media.style.maxHeight = label === "Profile Picture" ? "420px" : "360px";
+      media.style.objectFit = label === "Profile Picture" ? "contain" : "contain";
     }
     media.src = item.url;
     media.onerror = () => {
@@ -289,10 +291,10 @@ function renderMedia(items, originalUrl, label) {
     card.appendChild(media);
     const btn = document.createElement("a");
     btn.href = "#";
-    btn.textContent = item.kind === "video" ? "Prepare Video Download" : "Prepare Photo Download";
+    btn.textContent = label === "Profile Picture" ? "Download DP" : (item.kind === "video" ? "Download Video" : "Download Photo");
     btn.addEventListener("click", async ev => {
       ev.preventDefault();
-      btn.textContent = "Preparing...";
+      btn.textContent = "Preparing download...";
       btn.style.pointerEvents = "none";
       try {
         const downloadUrl = await makeDownload(item.url, item.kind);
@@ -300,7 +302,7 @@ function renderMedia(items, originalUrl, label) {
         btn.href = downloadUrl;
         btn.target = "_blank";
         btn.rel = "noopener noreferrer";
-        btn.textContent = "Download File";
+        btn.textContent = "Tap to Download";
         btn.style.pointerEvents = "auto";
       } catch(err) {
         btn.textContent = "Try Download Again";
