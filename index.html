@@ -336,65 +336,71 @@ function renderMedia(items, originalUrl, label) {
   document.getElementById("result").style.display = "block";
 }
 
+
 async function searchLink() {
   const input = document.getElementById("url");
   const message = document.getElementById("message");
   const button = document.getElementById("searchButton");
+
   const value = input.value.trim();
   clearResults();
-  if (!value) { message.textContent = "Please paste an Instagram link first."; return; }
+
+  if (!value) {
+    message.textContent = "Please paste an Instagram link first.";
+    return;
+  }
+
+  if (!validInstagramUrl(value)) {
+    message.textContent = "Please enter a valid Instagram URL.";
+    return;
+  }
+
+  if (!["Reel", "Video", "Photo"].includes(selected)) {
+    message.textContent = "Currently only public Reels, Videos and Photos are supported.";
+    return;
+  }
 
   button.disabled = true;
-  message.textContent = "Fetching media. Please wait...";
+  message.textContent = "Downloading media. Please wait...";
+
   try {
-    let payload, originalUrl = value;
-    if (selected === "DP") {
-      let username;
-      if (/^https:\/\//i.test(value)) {
-        if (!validInstagramUrl(value)) throw new Error("Please enter a valid Instagram profile URL.");
-        username = extractUsername(value);
-      } else {
-        username = extractUsername(value);
-        originalUrl = "https://www.instagram.com/" + username + "/";
+    const response = await fetch(
+      "https://instadown-backend-vz8t.onrender.com/instagram/download",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ url: value })
       }
-      payload = await getJson("/api/dp?username=" + encodeURIComponent(username));
-      const items = collectMedia(payload).map(x => ({...x,kind:"image"}));
-      if (!items.length) throw new Error("DP image URL was not returned by the API.");
-      // Instagram's temporary avatar URL may fail when loaded directly in a browser.
-      // Ask IGramAPI for its downloadable image URL and use that for both preview and download.
-      const stableImageUrl = await makeDownload(items[0].url, "image");
-      items[0].previewUrl = stableImageUrl;
-      items[0].downloadUrl = stableImageUrl;
-      renderMedia([items[0]], originalUrl, "Profile Picture");
-    } else {
-      if (!validInstagramUrl(value)) throw new Error("Please enter a valid Instagram URL starting with https://www.instagram.com/");
-      let route = "/api/media?url=" + encodeURIComponent(value);
-      if (selected === "Stories") route = "/api/story?url=" + encodeURIComponent(value);
-      if (selected === "Highlights") route = "/api/highlight?url=" + encodeURIComponent(value);
-      payload = await getJson(route);
-      let items = collectMedia(payload);
-      if (selected === "Stories" || selected === "Highlights") {
-        // Story/highlight APIs may return media_url or nested item URLs.
-        items = items.filter(x => x.kind !== "unknown");
-      }
-      if (selected === "Photo") items = items.filter(x => x.kind !== "video");
-      if (selected === "Video" || selected === "Reels") {
-        items = items.filter(x => x.kind === "video").slice(0, 1);
-        if (!items.length) {
-          items = collectMedia(payload).filter(x => x.kind !== "image").slice(0, 1);
-        }
-      }
-      if (!items.length) throw new Error("No supported media found for this link. Check the link type or try another public post.");
-      const label = selected === "Stories" ? "Story" : selected === "Highlights" ? "Highlight" : selected;
-      renderMedia(items, originalUrl, "Instagram " + label);
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Download failed.");
     }
-    message.textContent = "Media found. Use the download button under each item.";
+
+    const blob = await response.blob();
+    const downloadUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = "InstaDown_Media";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+
+    message.textContent = "Download started successfully!";
+
   } catch (error) {
-    message.textContent = error.message || "Something went wrong. Please try again.";
+    message.textContent = error.message || "Download failed. Try again.";
   } finally {
     button.disabled = false;
   }
-}
+ }
+ 
 </script>
 </body>
 </html>
