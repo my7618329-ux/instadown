@@ -355,7 +355,7 @@ async function searchLink() {
     return;
   }
 
-  if (!["Reel", "Video", "Photo"].includes(selected)) {
+  if (!["Reel", "Reels", "Video", "Videos", "Photo", "Photos"].includes(selected)) {
     message.textContent = "Currently only public Reels, Videos and Photos are supported.";
     return;
   }
