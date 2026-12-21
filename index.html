@@ -336,10 +336,7 @@ function renderMedia(items, originalUrl, label) {
   document.getElementById("result").style.display = "block";
 }
 
-if (!["Reel", "Reels", "Video", "Videos", "Photo", "Photos", "DP"].includes(selected)) {
-    message.textContent = "This feature is not supported yet.";
-    return;
-}
+
 
 async function searchLink() {
   const input = document.getElementById("url");
