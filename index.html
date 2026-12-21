@@ -384,37 +384,55 @@ async function searchLink() {
       throw new Error(error.message || "Media could not be retrieved.");
     }
 
-    const blob = await response.blob();
-    const disposition = response.headers.get("Content-Disposition") || "";
-    const match = disposition.match(/filename="?([^"]+)"?/i);
-    const fileName = match ? match[1] : "InstaDown_Media";
-    const previewUrl = URL.createObjectURL(blob);
+    
+const blob = await response.blob();
+const disposition = response.headers.get("Content-Disposition") || "";
+const match = disposition.match(/filename="?([^"]+)"?/i);
+let fileName = match ? match[1] : "InstaDown_Media";
 
-    const grid = document.getElementById("mediaGrid");
-    const result = document.getElementById("result");
-    const card = document.createElement("div");
+const contentType = (
+  blob.type || response.headers.get("Content-Type") || ""
+).toLowerCase();
 
-    card.className = "media-card";
+const isZip = contentType.includes("zip") || /\.zip$/i.test(fileName);
 
-    if (blob.type === "application/zip" || /\.zip$/i.test(fileName)) {
-      const note = document.createElement("p");
-      note.textContent = "Multiple media files are ready. Download the ZIP file below.";
-      card.appendChild(note);
-    } else {
-      const isVideo = /\.mp4$/i.test(fileName) || blob.type.startsWith("video/");
-      const media = document.createElement(isVideo ? "video" : "img");
+const isVideo = !isZip && (
+  contentType.startsWith("video/") ||
+  /\.mp4$/i.test(fileName) ||
+  ["Reel", "Reels", "Video", "Videos"].includes(selected)
+);
 
-      media.src = previewUrl;
+if (!/\.(mp4|jpg|jpeg|png|webp|zip)$/i.test(fileName)) {
+  fileName += isZip ? ".zip" : isVideo ? ".mp4" : ".jpg";
+}
 
-      if (isVideo) {
-        media.controls = true;
-        media.playsInline = true;
-      } else {
-        media.alt = "Instagram media preview";
-      }
+const previewUrl = URL.createObjectURL(blob);
 
-      card.appendChild(media);
-    }
+const grid = document.getElementById("mediaGrid");
+const result = document.getElementById("result");
+const card = document.createElement("div");
+
+card.className = "media-card";
+
+if (isZip) {
+  const note = document.createElement("p");
+  note.textContent = "Multiple media files are ready. Download the ZIP file below.";
+  card.appendChild(note);
+} else {
+  const media = document.createElement(isVideo ? "video" : "img");
+  media.src = previewUrl;
+
+  if (isVideo) {
+    media.controls = true;
+    media.playsInline = true;
+  } else {
+    media.alt = "Instagram media preview";
+  }
+
+  card.appendChild(media);
+}
+
+   
 
     const downloadButton = document.createElement("a");
     downloadButton.href = previewUrl;
