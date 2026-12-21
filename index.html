@@ -336,7 +336,10 @@ function renderMedia(items, originalUrl, label) {
   document.getElementById("result").style.display = "block";
 }
 
-
+if (!["Reel", "Reels", "Video", "Videos", "Photo", "Photos", "DP"].includes(selected)) {
+    message.textContent = "This feature is not supported yet.";
+    return;
+}
 
 async function searchLink() {
   const input = document.getElementById("url");
@@ -356,10 +359,7 @@ async function searchLink() {
     return;
   }
 
-  if (!["Reel", "Reels", "Video", "Videos", "Photo", "Photos"].includes(selected)) {
-    message.textContent = "Currently only public Reels, Videos and Photos are supported.";
-    return;
-  }
+  
 
   button.disabled = true;
   message.textContent = "Getting media preview. Please wait...";
