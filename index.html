@@ -337,12 +337,13 @@ function renderMedia(items, originalUrl, label) {
 }
 
 
+
 async function searchLink() {
   const input = document.getElementById("url");
   const message = document.getElementById("message");
   const button = document.getElementById("searchButton");
-
   const value = input.value.trim();
+
   clearResults();
 
   if (!value) {
@@ -361,7 +362,7 @@ async function searchLink() {
   }
 
   button.disabled = true;
-  message.textContent = "Downloading media. Please wait...";
+  message.textContent = "Getting media preview. Please wait...";
 
   try {
     const response = await fetch(
@@ -376,30 +377,69 @@ async function searchLink() {
     );
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Download failed.");
+      let error = {};
+      try {
+        error = await response.json();
+      } catch (e) {}
+      throw new Error(error.message || "Media could not be retrieved.");
     }
 
     const blob = await response.blob();
-    const downloadUrl = URL.createObjectURL(blob);
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const fileName = match ? match[1] : "InstaDown_Media";
+    const previewUrl = URL.createObjectURL(blob);
 
-    const a = document.createElement("a");
-    a.href = downloadUrl;
-    a.download = "InstaDown_Media";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const grid = document.getElementById("mediaGrid");
+    const result = document.getElementById("result");
+    const card = document.createElement("div");
 
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+    card.className = "media-card";
 
-    message.textContent = "Download started successfully!";
+    if (blob.type === "application/zip" || /\.zip$/i.test(fileName)) {
+      const note = document.createElement("p");
+      note.textContent = "Multiple media files are ready. Download the ZIP file below.";
+      card.appendChild(note);
+    } else {
+      const isVideo = /\.mp4$/i.test(fileName) || blob.type.startsWith("video/");
+      const media = document.createElement(isVideo ? "video" : "img");
+
+      media.src = previewUrl;
+
+      if (isVideo) {
+        media.controls = true;
+        media.playsInline = true;
+      } else {
+        media.alt = "Instagram media preview";
+      }
+
+      card.appendChild(media);
+    }
+
+    const downloadButton = document.createElement("a");
+    downloadButton.href = previewUrl;
+    downloadButton.download = fileName;
+    downloadButton.textContent = "Download";
+    downloadButton.style.display = "block";
+    downloadButton.style.marginTop = "12px";
+
+    card.appendChild(downloadButton);
+    grid.appendChild(card);
+
+    document.getElementById("resultTitle").textContent = "Media Ready";
+    document.getElementById("resultDescription").textContent =
+      "Preview your media below. Tap Download when you are ready.";
+
+    result.style.display = "block";
+    message.textContent = "Preview ready!";
 
   } catch (error) {
-    message.textContent = error.message || "Download failed. Try again.";
+    message.textContent = error.message || "Download failed. Please try again.";
   } finally {
     button.disabled = false;
   }
- }
+}
+ 
  
 </script>
 </body>
