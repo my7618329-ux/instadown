@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InstaDown - Instagram Reels, Video, Photo & Story Downloader</title>
-<meta name="description" content="InstaDown helps you access supported public Instagram reels, videos, photos, stories, highlights and profile pictures. Simple online tools with clear privacy and copyright guidance.">
+<title>InstaDown - Instagram Reels, Video & Photo Downloader</title>
+<meta name="description" content="InstaDown helps you access supported public Instagram reels, videos and photos. Simple online tools with clear privacy and copyright guidance.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://my7618329-ux.github.io/instadown/">
 <meta name="theme-color" content="#5635f5">
  <meta property="og:type" content="website">
-<meta property="og:title" content="InstaDown - Instagram Reels, Video, Photo & Story Downloader">
+<meta property="og:title" content="InstaDown - Instagram Reels, Video & Photo Downloader">
 <meta property="og:description" content="Download supported public Instagram reels, videos and photos with InstaDown.">
 <meta property="og:url" content="https://my7618329-ux.github.io/instadown/">
 <meta property="og:site_name" content="InstaDown">
@@ -83,9 +83,6 @@ footer p{color:#c6c2d4;font-size:13px}
 <button class="tab active" data-type="Video" onclick="changeTab('Video',this)">▶ Video</button>
 <button class="tab" data-type="Reels" onclick="changeTab('Reels',this)">◉ Reels</button>
 <button class="tab" data-type="Photo" onclick="changeTab('Photo',this)">▣ Photo</button>
-<button class="tab" data-type="DP" onclick="changeTab('DP',this)">◉ DP</button>
-<button class="tab" data-type="Stories" onclick="changeTab('Stories',this)">♡ Stories</button>
-<button class="tab" data-type="Highlights" onclick="changeTab('Highlights',this)">◎ Highlights</button>
 </div>
 <h2 id="toolTitle" style="text-align:center;margin-bottom:15px">Instagram Video Downloader</h2>
 <div class="inputrow">
@@ -109,9 +106,6 @@ footer p{color:#c6c2d4;font-size:13px}
 <div class="card"><h3>Video Downloader</h3><p>Process supported public Instagram video post links and download available video files.</p></div>
 <div class="card"><h3>Reels Downloader</h3><p>Find supported public Reels media and open the available video download.</p></div>
 <div class="card"><h3>Photo Downloader</h3><p>Preview public Instagram photos, including supported multi-photo carousel posts.</p></div>
-<div class="card"><h3>Profile Picture</h3><p>Retrieve a public profile picture using an Instagram profile URL or username.</p></div>
-<div class="card"><h3>Stories Guide</h3><p>Process only stories that the connected API can access. Expired or unavailable stories may not work.</p></div>
-<div class="card"><h3>Highlights Guide</h3><p>Process supported public highlight links. Each returned media item is shown separately.</p></div>
 </div>
 <div class="guide" id="guide">
 <h2>How to Use InstaDown</h2>
@@ -125,7 +119,7 @@ footer p{color:#c6c2d4;font-size:13px}
 <h2>Privacy, Copyright & Responsible Use</h2>
 <p>InstaDown is an independent utility and is not affiliated with Instagram or Meta. It does not provide access to private accounts, Close Friends content, login-protected material or content blocked by access controls.</p>
 <p>Public availability does not automatically grant permission to copy, redistribute or commercially reuse someone else's content. Download or reuse only content you own or have permission to use, and follow Instagram's terms and applicable copyright laws.</p>
-<p>Instagram media links can expire or become unavailable. Some links, stories, highlights or profile pictures may not be supported by the source API at all times.</p>
+<p>Instagram media links can expire or become unavailable. Some public links may not be supported by the source API at all times.</p>
 </div>
 <h2 class="section-title" id="faq" style="margin-top:35px">Frequently Asked Questions</h2>
 <div class="faq"><h3>Is InstaDown free?</h3><p>The website interface is free to use. The connected third-party API may have usage limits or credit charges.</p></div>
@@ -163,8 +157,7 @@ function changeTab(name, button) {
   document.getElementById("toolTitle").textContent = "Instagram " + name + " Downloader";
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   button.classList.add("active");
-  document.getElementById("url").placeholder =
-    name === "DP" ? "Paste Instagram profile URL or username" : "Paste public Instagram URL here";
+  document.getElementById("url").placeholder = "Paste public Instagram URL here";
   clearResults();
 }
 
@@ -245,7 +238,6 @@ function extractUsername(value) {
   if (/^[a-zA-Z0-9._]{1,30}$/.test(trimmed)) return trimmed;
   const u = new URL(value);
   const parts = u.pathname.split("/").filter(Boolean);
-  if (parts[0] === "stories" && parts.length > 1) return parts[1];
   if (parts.length && !["p","reel","reels","tv","s"].includes(parts[0])) return parts[0];
   throw new Error("Please enter a valid Instagram profile username or URL.");
 }
@@ -286,13 +278,13 @@ function renderMedia(items, originalUrl, label) {
       media.controls = true;
       media.playsInline = true;
     } else {
-      media.alt = label === "Profile Picture" ? "Instagram profile picture" : "Instagram media preview " + (index + 1);
+      media.alt = "Instagram media preview " + (index + 1);
       media.loading = "eager";
       media.referrerPolicy = "no-referrer";
       media.style.display = "block";
       media.style.width = "100%";
-      media.style.maxHeight = label === "Profile Picture" ? "420px" : "360px";
-      media.style.objectFit = label === "Profile Picture" ? "contain" : "contain";
+      media.style.maxHeight = "360px";
+      media.style.objectFit = "contain";
     }
     media.src = item.previewUrl || item.url;
     media.onerror = () => {
@@ -305,9 +297,8 @@ function renderMedia(items, originalUrl, label) {
     card.appendChild(media);
     const btn = document.createElement("a");
     btn.href = "#";
-    btn.textContent = label === "Profile Picture" ? "Download DP" : (item.kind === "video" ? "Download Video" : "Download Photo");
+    btn.textContent = item.kind === "video" ? "Download Video" : "Download Photo";
     if (item.downloadUrl) {
-      // The DP downloader URL is also used as the preview source.
       btn.href = item.downloadUrl;
       btn.target = "_blank";
       btn.rel = "noopener noreferrer";
