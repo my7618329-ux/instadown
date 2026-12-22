@@ -1,23 +1,25 @@
 
 # InstaDown
 
-> InstaDown is an online tool for accessing supported public Instagram media.
+> InstaDown is a free online tool for accessing supported public Instagram Reels, videos and photos.
 
 ## Website
 https://my7618329-ux.github.io/instadown/
 
 ## Main Features
-- Supported public Instagram Reels
-- Supported public Instagram videos
-- Supported public Instagram photos
-- Supported public Instagram stories
-- Instagram highlights and profile pictures, where supported
+- Public Instagram Reels
+- Public Instagram videos
+- Public Instagram photos
+- Mobile-friendly interface
+- Online media preview and download where supported
 
 ## Important Information
-- Only publicly accessible content is supported.
+- Only supported publicly accessible content is processed.
 - Private Instagram content is not supported.
-- Users should respect copyright and content ownership.
-- Users should only download content they have permission to use.
+- InstaDown does not bypass login requirements or access restrictions.
+- Users must respect copyright and content ownership.
+- Users should only download or reuse content they own or have permission to use.
+- Media availability depends on third-party services.
 
 ## Important Pages
 - Home: https://my7618329-ux.github.io/instadown/
