@@ -1,15 +1,15 @@
-
 # InstaDown
 
-> InstaDown is a free online tool for accessing supported public Instagram Reels, videos and photos.
+> InstaDown is a free online tool for accessing supported public Instagram Reels, videos, photos and profile pictures (DP).
 
 ## Website
 https://my7618329-ux.github.io/instadown/
 
 ## Main Features
-- Public Instagram Reels
-- Public Instagram videos
-- Public Instagram photos
+- Public Instagram Reels downloader: https://my7618329-ux.github.io/instadown/instagram-reels-downloader.html
+- Public Instagram video downloader: https://my7618329-ux.github.io/instadown/instagram-video-downloader.html
+- Public Instagram photo and carousel downloader: https://my7618329-ux.github.io/instadown/instagram-photo-downloader.html
+- Public Instagram profile picture (DP) downloader: https://my7618329-ux.github.io/instadown/instagram-dp-downloader.html
 - Mobile-friendly interface
 - Online media preview and download where supported
 
@@ -19,7 +19,8 @@ https://my7618329-ux.github.io/instadown/
 - InstaDown does not bypass login requirements or access restrictions.
 - Users must respect copyright and content ownership.
 - Users should only download or reuse content they own or have permission to use.
-- Media availability depends on third-party services.
+- The first request can take 30-60 seconds while the free backend server wakes up.
+- A fair-use rate limit applies to very frequent requests.
 
 ## Important Pages
 - Home: https://my7618329-ux.github.io/instadown/
