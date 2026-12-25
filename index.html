@@ -3,25 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InstaDown - Instagram Reels, Video, Photo & DP Downloader</title>
-<meta name="description" content="InstaDown helps you access supported public Instagram reels, videos, photos and profile pictures. Simple online tools with clear privacy and copyright guidance.">
+<title>InstaDown - Instagram Video, Reels, Photo, DP, Stories & Highlights Downloader</title>
+<meta name="description" content="InstaDown helps you access supported public Instagram videos, reels, photos, profile pictures, stories and highlights. Simple online tools with clear privacy and copyright guidance.">
 <meta name="robots" content="index,follow">
-<meta name="keywords" content="Instagram Reels Downloader, Instagram Video Downloader, Instagram Photo Downloader, Instagram DP Downloader, Download Instagram Reels Online, Free Instagram Downloader">
+<meta name="keywords" content="Instagram Video Downloader, Instagram Reels Downloader, Instagram Photo Downloader, Instagram DP Downloader, Instagram Story Downloader, Instagram Highlights Downloader, Download Instagram Reels Online, Free Instagram Downloader">
 <link rel="canonical" href="https://my7618329-ux.github.io/instadown/">
 <meta name="theme-color" content="#5635f5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://instadown-backend-vz8t.onrender.com">
 <meta property="og:type" content="website">
-<meta property="og:title" content="InstaDown - Instagram Reels, Video, Photo & DP Downloader">
-<meta property="og:description" content="Download supported public Instagram reels, videos, photos and profile pictures with InstaDown.">
+<meta property="og:title" content="InstaDown - Instagram Video, Reels, Photo, DP, Stories & Highlights Downloader">
+<meta property="og:description" content="Download supported public Instagram videos, reels, photos, profile pictures, stories and highlights with InstaDown.">
 <meta property="og:url" content="https://my7618329-ux.github.io/instadown/">
 <meta property="og:site_name" content="InstaDown">
 <meta property="og:image" content="https://my7618329-ux.github.io/instadown/instadown-og.png">
 <meta property="og:image:alt" content="InstaDown Instagram Downloader">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="InstaDown - Free Instagram Reels, Video, Photo & DP Downloader">
-<meta name="twitter:description" content="Download public Instagram Reels, videos, photos and profile pictures online with InstaDown. Fast, simple and free. No app installation required.">
+<meta name="twitter:title" content="InstaDown - Free Instagram Video, Reels, Photo, DP, Stories & Highlights Downloader">
+<meta name="twitter:description" content="Download public Instagram videos, Reels, photos, profile pictures, stories and highlights online with InstaDown. Fast, simple and free. No app installation required.">
 <meta name="twitter:image" content="https://my7618329-ux.github.io/instadown/instadown-og.png">
 <script type="application/ld+json">
 {
@@ -33,6 +33,7 @@
     {"@type":"Question","name":"Can I download private Instagram content?","acceptedAnswer":{"@type":"Answer","text":"No. InstaDown does not bypass private account settings, login walls or other access controls."}},
     {"@type":"Question","name":"Why does a link sometimes fail?","acceptedAnswer":{"@type":"Answer","text":"The post may be deleted, expired, restricted, unsupported or temporarily unavailable. The first request can also take 30-60 seconds while the free server wakes up."}},
     {"@type":"Question","name":"Can I reuse downloaded content?","acceptedAnswer":{"@type":"Answer","text":"Only when you own the content or have permission and the reuse complies with applicable laws and platform terms."}},
+    {"@type":"Question","name":"Can I download Instagram Stories and Highlights?","acceptedAnswer":{"@type":"Answer","text":"For public accounts, InstaDown can try to fetch current Stories and saved Highlights by username or link. Stories expire after 24 hours, and Instagram sometimes requires a logged-in session for this content, so it may be unavailable at times. Private and Close Friends content is never supported."}},
     {"@type":"Question","name":"Is InstaDown affiliated with Instagram?","acceptedAnswer":{"@type":"Answer","text":"No. InstaDown is an independent website and is not affiliated with Instagram or Meta."}}
   ]
 }
@@ -51,15 +52,19 @@ h1{font-size:36px;line-height:1.25;margin:14px auto;max-width:760px}
 .hero>p{max-width:680px;margin:12px auto;color:#68687c}
 .container{max-width:1050px;margin:auto;padding:25px 18px}
 .downloader{max-width:720px;margin:25px auto 0;background:white;padding:24px;border-radius:16px;box-shadow:0 8px 30px #24204b10}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px}
-.tab{padding:12px 5px;border:1px solid #e4e1ef;border-radius:9px;background:white;cursor:pointer;color:#444;font-weight:600}
-.tab.active{background:#5635f5;color:white;border-color:#5635f5}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid #e4e1ef;margin:-6px -6px 20px;padding:0 6px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:12px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;cursor:pointer;color:#555;font-weight:600;font-size:15px;white-space:nowrap}
+.tab.active{color:#5635f5;border-bottom-color:#5635f5}
 .tab:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b7a8ff;outline-offset:2px}
-.inputrow{display:flex;gap:8px}
+.inputrow{display:flex;gap:0}
+.inputrow input{border-radius:9px 0 0 9px;border-right:0}
+.inputrow .paste-btn{border-radius:0;padding:13px 16px}
+.inputrow .clear-btn{border-radius:0 9px 9px 0;padding:13px 14px;background:#e9e5fb;color:#5635f5}
 input{width:100%;min-width:0;padding:15px;border:1px solid #ddd;border-radius:9px;font-size:15px}
 button{border:0;border-radius:9px;background:#5635f5;color:white;padding:13px 20px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-.search{width:100%;margin-top:12px}
+.search{width:100%;margin-top:12px;padding:15px;font-size:16px;letter-spacing:1px}
 #message{text-align:center;color:#68687c;margin-top:14px;font-size:14px;overflow-wrap:anywhere}
 #message.error{color:#b3261e}
 #result{display:none;background:#f3f0ff;padding:18px;border-radius:10px;margin-top:15px}
@@ -88,8 +93,7 @@ footer p{color:#c6c2d4;font-size:13px}
  nav{justify-content:center;padding:10px 12px}.logo{font-size:23px}.navlinks{width:100%;justify-content:center;gap:8px 13px}.navlinks a{font-size:12px}
  h1{font-size:28px}
  .downloader{padding:16px}
- .inputrow{flex-direction:column}.tabs{grid-template-columns:repeat(2,1fr);gap:7px}
- .tab{font-size:13px;padding:11px 3px}
+ .tab{font-size:14px;padding:11px 12px}
 }
 </style>
 </head>
@@ -103,20 +107,23 @@ footer p{color:#c6c2d4;font-size:13px}
 
 <section class="hero">
 <div class="tag">SIMPLE • ONLINE • MOBILE FRIENDLY</div>
-<h1>Instagram Reels, Video, Photo &amp; DP Downloader</h1>
-<p>Use InstaDown to process supported public Instagram links. No app installation is needed. Private content and access restrictions are never bypassed.</p>
+<h1>Instagram Video, Reels, Photo, DP, Stories &amp; Highlights Downloader</h1>
+<p>Use InstaDown to process supported public Instagram links and usernames. No app installation is needed. Private content and access restrictions are never bypassed.</p>
 <div class="downloader" id="tools">
 <div class="tabs" role="group" aria-label="Choose a downloader tool">
 <button type="button" class="tab active" data-tool="video" aria-pressed="true" onclick="changeTab('video',this)">▶ Video</button>
 <button type="button" class="tab" data-tool="reels" aria-pressed="false" onclick="changeTab('reels',this)">◉ Reels</button>
 <button type="button" class="tab" data-tool="photo" aria-pressed="false" onclick="changeTab('photo',this)">▣ Photo</button>
-<button type="button" class="tab" data-tool="dp" aria-pressed="false" onclick="changeTab('dp',this)">◎ Profile DP</button>
+<button type="button" class="tab" data-tool="dp" aria-pressed="false" onclick="changeTab('dp',this)">◎ DP</button>
+<button type="button" class="tab" data-tool="story" aria-pressed="false" onclick="changeTab('story',this)">◐ Stories</button>
+<button type="button" class="tab" data-tool="highlights" aria-pressed="false" onclick="changeTab('highlights',this)">✦ Highlights</button>
 </div>
 <h2 id="toolTitle" style="text-align:center;margin-bottom:15px">Instagram Video Downloader</h2>
 <div class="inputrow">
 <label class="sr-only" for="url" id="urlLabel">Public Instagram video link</label>
 <input id="url" type="text" inputmode="url" placeholder="Paste public Instagram video link here" autocomplete="off" aria-describedby="message">
-<button type="button" onclick="pasteLink()">Paste</button>
+<button type="button" class="paste-btn" onclick="pasteLink()">Paste</button>
+<button type="button" class="clear-btn" aria-label="Clear input" onclick="clearInput()">✕</button>
 </div>
 <button class="search" id="searchButton" type="button" onclick="searchLink()">SEARCH</button>
 <p id="message" role="status" aria-live="polite">Paste a supported public Instagram link to get started.</p>
@@ -136,6 +143,8 @@ footer p{color:#c6c2d4;font-size:13px}
 <div class="card"><h3>Reels Downloader</h3><p>Find supported public Reels media and open the available video download.</p><p><a href="instagram-reels-downloader.html">Open Reels Downloader →</a></p></div>
 <div class="card"><h3>Photo Downloader</h3><p>Preview public Instagram photos, including supported multi-photo carousel posts.</p><p><a href="instagram-photo-downloader.html">Open Photo Downloader →</a></p></div>
 <div class="card"><h3>Profile DP Downloader</h3><p>View and download the profile picture of a public Instagram account by username or profile link.</p><p><a href="instagram-dp-downloader.html">Open DP Downloader →</a></p></div>
+<div class="card"><h3>Stories Downloader</h3><p>Fetch the current Stories of a public Instagram account by username or story link, while they are still available.</p><p><a href="instagram-story-downloader.html">Open Stories Downloader →</a></p></div>
+<div class="card"><h3>Highlights Downloader</h3><p>Download saved Highlights from a public Instagram profile by username or profile link.</p><p><a href="instagram-highlights-downloader.html">Open Highlights Downloader →</a></p></div>
 </div>
 <div class="guide" id="guide">
 <h2>How to Use InstaDown</h2>
@@ -190,6 +199,20 @@ footer p{color:#c6c2d4;font-size:13px}
 <p>Only public profile pictures are supported. <a href="instagram-dp-downloader.html">Read the full DP guide</a>.</p>
 </div>
 <div class="guide">
+<h2>How to Download Instagram Stories</h2>
+<p><b>Step 1:</b> Select the Stories tab on InstaDown.</p>
+<p><b>Step 2:</b> Type the public username (for example <b>@username</b>) or paste a story or profile link.</p>
+<p><b>Step 3:</b> Tap Search. If the account has a live public story, preview it and tap Download.</p>
+<p>Stories disappear after 24 hours, and Instagram sometimes requires a logged-in session for story access, so a story may be unavailable even for a public account. Private and Close Friends stories are never supported. <a href="instagram-story-downloader.html">Read the full Stories guide</a>.</p>
+</div>
+<div class="guide">
+<h2>How to Download Instagram Highlights</h2>
+<p><b>Step 1:</b> Select the Highlights tab on InstaDown.</p>
+<p><b>Step 2:</b> Type the public username or paste the profile link.</p>
+<p><b>Step 3:</b> Tap Search. Available highlight items are returned as a file or a ZIP.</p>
+<p>Only highlights saved on public profiles are supported, and availability can vary. <a href="instagram-highlights-downloader.html">Read the full Highlights guide</a>.</p>
+</div>
+<div class="guide">
 <h2>Common Download Problems and Solutions</h2>
 <p><b>Invalid Instagram URL:</b> Check that you copied the complete Instagram post or Reel link, and that the selected tab matches the link type.</p>
 <p><b>First request is slow:</b> The free server sleeps when idle, so the first search can take 30–60 seconds. Please wait instead of tapping Search again.</p>
@@ -197,6 +220,7 @@ footer p{color:#c6c2d4;font-size:13px}
 <p><b>Download does not start:</b> Check your internet connection and try again. You can also check your browser's download list.</p>
 <p><b>Preview is not loading:</b> Wait a moment and try again. Some media links expire or cannot be previewed.</p>
 <p><b>Multiple photos:</b> Some carousel posts may be returned as a ZIP file containing multiple media items.</p>
+<p><b>Story or highlight unavailable:</b> The story may have expired, the account may have no live story or saved highlights, or Instagram may require a logged-in session for this content right now.</p>
 <p><b>Too many requests:</b> A fair-use limit applies. Wait a few minutes and try again.</p>
 </div>
 
@@ -206,6 +230,7 @@ footer p{color:#c6c2d4;font-size:13px}
 <div class="faq"><h3>Can I download private Instagram content?</h3><p>No. InstaDown does not bypass private account settings, login walls or other access controls.</p></div>
 <div class="faq"><h3>Why does a link sometimes fail?</h3><p>The post may be deleted, expired, restricted, unsupported or temporarily unavailable. The first request can also take 30–60 seconds while the free server wakes up.</p></div>
 <div class="faq"><h3>Can I reuse downloaded content?</h3><p>Only when you own the content or have permission and the reuse complies with applicable laws and platform terms.</p></div>
+<div class="faq"><h3>Can I download Instagram Stories and Highlights?</h3><p>For public accounts, InstaDown can try to fetch current Stories and saved Highlights by username or link. Stories expire after 24 hours, and Instagram sometimes requires a logged-in session for this content, so it may be unavailable at times. Private and Close Friends content is never supported.</p></div>
 <div class="faq"><h3>Is InstaDown affiliated with Instagram?</h3><p>No. InstaDown is an independent website and is not affiliated with Instagram or Meta.</p></div>
 </section>
 
@@ -219,6 +244,8 @@ footer p{color:#c6c2d4;font-size:13px}
       <a href="instagram-video-downloader.html">Video Downloader</a>
       <a href="instagram-photo-downloader.html">Photo Downloader</a>
       <a href="instagram-dp-downloader.html">DP Downloader</a>
+      <a href="instagram-story-downloader.html">Stories Downloader</a>
+      <a href="instagram-highlights-downloader.html">Highlights Downloader</a>
       <a href="about.html">About Us</a>
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms &amp; Conditions</a>
@@ -237,7 +264,9 @@ const TOOLS = {
   video: {title: "Instagram Video Downloader", label: "Public Instagram video link", placeholder: "Paste public Instagram video link here", hint: "Paste a supported public Instagram video link to get started."},
   reels: {title: "Instagram Reels Downloader", label: "Public Instagram Reel link", placeholder: "Paste public Instagram Reel link here", hint: "Paste a supported public Instagram Reel link to get started."},
   photo: {title: "Instagram Photo Downloader", label: "Public Instagram photo link", placeholder: "Paste public Instagram photo link here", hint: "Paste a supported public Instagram photo link to get started."},
-  dp: {title: "Instagram Profile DP Downloader", label: "Public Instagram username or profile link", placeholder: "Type username (e.g. @username) or paste profile link", hint: "Type a public username or paste a profile link to get started."}
+  dp: {title: "Instagram Profile DP Downloader", label: "Public Instagram username or profile link", placeholder: "Type username (e.g. @username) or paste profile link", hint: "Type a public username or paste a profile link to get started."},
+  story: {title: "Instagram Stories Downloader", label: "Public Instagram username or story link", placeholder: "Type username (e.g. @username) or paste story link", hint: "Type a public username or paste a story link. Stories expire after 24 hours."},
+  highlights: {title: "Instagram Highlights Downloader", label: "Public Instagram username or highlight link", placeholder: "Type username (e.g. @username) or paste profile link", hint: "Type a public username or paste a profile link to get its Highlights."}
 };
 let selected = "video";
 let currentObjectUrl = null;
@@ -286,16 +315,24 @@ async function pasteLink() {
   }
 }
 
+function clearInput() {
+  document.getElementById("url").value = "";
+  clearResults();
+  setMessage(TOOLS[selected].hint, false);
+  document.getElementById("url").focus();
+}
+
 // Returns {url} to send to the backend, or {error} with a clear message.
 function parseInput(rawValue, tool) {
   const value = (rawValue || "").trim();
+  const usernameTool = tool === "dp" || tool === "story" || tool === "highlights";
   if (!value) {
-    return {error: tool === "dp"
+    return {error: usernameTool
       ? "Please type a public username or paste a profile link first."
       : "Please paste an Instagram link first."};
   }
 
-  if (tool === "dp") {
+  if (usernameTool) {
     const username = value.replace(/^@/, "");
     if (/^[A-Za-z0-9._]{1,30}$/.test(username) && !value.includes("/") && !value.includes(":")) {
       return {url: "https://www.instagram.com/" + username + "/"};
@@ -306,7 +343,7 @@ function parseInput(rawValue, tool) {
   try {
     u = new URL(value);
   } catch (e) {
-    return {error: tool === "dp"
+    return {error: usernameTool
       ? "Please enter a valid username (letters, numbers, dots and underscores) or a complete profile link like https://www.instagram.com/username/"
       : "That does not look like a complete link. Please copy the full Instagram link and paste it here."};
   }
@@ -322,9 +359,26 @@ function parseInput(rawValue, tool) {
   const isPost = kind === "p" || kind === "tv";
   const reserved = ["p", "reel", "reels", "tv", "stories", "explore", "accounts", "direct", "s"];
 
-  if (tool === "dp") {
+  if (usernameTool) {
     if (isReel || isPost) {
-      return {error: "That is a post/Reel link. For a profile picture, type the username or paste the profile link instead."};
+      return {error: "That is a post/Reel link. Please type the username or paste the profile link instead."};
+    }
+    // Story link: instagram.com/stories/<username>/...
+    if (kind === "stories" && parts.length >= 2 && parts[1].toLowerCase() !== "highlights") {
+      if (tool === "dp") {
+        return {error: "That is a story link. For a profile picture, type the username or paste the profile link instead."};
+      }
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(parts[1])) {
+        return {error: "Please enter a valid story link like https://www.instagram.com/stories/username/"};
+      }
+      return {url: "https://www.instagram.com/stories/" + parts[1] + "/"};
+    }
+    // Highlight link: instagram.com/stories/highlights/<id>/
+    if (kind === "stories" && parts.length >= 3 && parts[1].toLowerCase() === "highlights") {
+      if (tool !== "highlights") {
+        return {error: "That is a highlight link. Please select the Highlights tab above and search again."};
+      }
+      return {error: "A highlight link alone does not say whose profile it is. Please type the public username or paste the profile link instead."};
     }
     if (parts.length !== 1 || reserved.includes(kind) || !/^[A-Za-z0-9._]{1,30}$/.test(parts[0])) {
       return {error: "Please enter a valid public profile link like https://www.instagram.com/username/"};
@@ -384,7 +438,7 @@ async function searchLink() {
     const response = await fetch(BACKEND_URL, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({url: parsed.url}),
+      body: JSON.stringify({url: parsed.url, type: selected}),
       signal: controller.signal
     });
 
@@ -427,7 +481,7 @@ async function searchLink() {
         media.controls = true;
         media.playsInline = true;
       } else {
-        media.alt = selected === "dp" ? "Instagram profile picture preview" : "Instagram media preview";
+        media.alt = selected === "dp" ? "Instagram profile picture preview" : selected === "story" ? "Instagram story preview" : selected === "highlights" ? "Instagram highlight preview" : "Instagram media preview";
       }
       card.appendChild(media);
     }
@@ -435,7 +489,7 @@ async function searchLink() {
     const downloadButton = document.createElement("a");
     downloadButton.href = currentObjectUrl;
     downloadButton.download = fileName;
-    downloadButton.textContent = isZip ? "Download ZIP" : isVideo ? "Download Video" : selected === "dp" ? "Download DP" : "Download Photo";
+    downloadButton.textContent = isZip ? "Download ZIP" : isVideo ? "Download Video" : selected === "dp" ? "Download DP" : selected === "story" ? "Download Story" : selected === "highlights" ? "Download Highlight" : "Download Photo";
     card.appendChild(downloadButton);
     grid.appendChild(card);
 
