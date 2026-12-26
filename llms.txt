@@ -1,6 +1,6 @@
 # InstaDown
 
-> InstaDown is a free online tool for accessing supported public Instagram videos, Reels, photos, profile pictures (DP), Stories and Highlights.
+> InstaDown is a free online tool for accessing supported public Instagram videos, Reels, photos, profile pictures (DP).
 
 ## Website
 https://my7618329-ux.github.io/instadown/
@@ -10,14 +10,12 @@ https://my7618329-ux.github.io/instadown/
 - Public Instagram video downloader: https://my7618329-ux.github.io/instadown/instagram-video-downloader.html
 - Public Instagram photo and carousel downloader: https://my7618329-ux.github.io/instadown/instagram-photo-downloader.html
 - Public Instagram profile picture (DP) downloader: https://my7618329-ux.github.io/instadown/instagram-dp-downloader.html
-- Public Instagram Stories downloader: https://my7618329-ux.github.io/instadown/instagram-story-downloader.html
-- Public Instagram Highlights downloader: https://my7618329-ux.github.io/instadown/instagram-highlights-downloader.html
 - Mobile-friendly interface
 - Online media preview and download where supported
 
 ## Important Information
 - Only supported publicly accessible content is processed.
-- Private Instagram content is not supported. Stories expire after 24 hours and story/highlight access may sometimes require a logged-in session, so availability can vary.
+- Private Instagram content is not supported. Only download content you own or have permission to use.
 - InstaDown does not bypass login requirements or access restrictions.
 - Users must respect copyright and content ownership.
 - Users should only download or reuse content they own or have permission to use.
@@ -31,3 +29,5 @@ https://my7618329-ux.github.io/instadown/
 - Terms: https://my7618329-ux.github.io/instadown/terms.html
 - Contact: https://my7618329-ux.github.io/instadown/contact.html
 - Disclaimer: https://my7618329-ux.github.io/instadown/disclaimer.html
+- Guides: https://my7618329-ux.github.io/instadown/guides.html
+- Copyright and responsible use guide: https://my7618329-ux.github.io/instadown/guide-copyright-responsible-use.html
