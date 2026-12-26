@@ -1,7 +1,7 @@
 {
   "name": "InstaDown",
   "short_name": "InstaDown",
-  "description": "Free online tools for supported public Instagram reels, videos, photos and profile pictures.",
+  "description": "Free online tools for supported public Instagram reels, videos and photos.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
