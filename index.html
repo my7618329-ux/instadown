@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#5635f5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://instadown-backend-vz8t.onrender.com">
+<link rel="preconnect" href="https://orange-unit-7837.mohitstudio750.workers.dev">
 <meta property="og:type" content="website">
 <meta property="og:title" content="InstaDown - Instagram Video, Reels & Photo Downloader">
 <meta property="og:description" content="Download supported public Instagram videos, reels and photos with InstaDown.">
@@ -186,7 +186,7 @@ footer p{color:#c6c2d4;font-size:13px}
 <div class="guide">
 <h2>Common Download Problems and Solutions</h2>
 <p><b>Invalid Instagram URL:</b> Check that you copied the complete Instagram post or Reel link, and that the selected tab matches the link type.</p>
-<p><b>First request is slow:</b> The free server sleeps when idle, so the first search can take 30–60 seconds. Please wait instead of tapping Search again.</p>
+<p><b>First request is slow:</b> Large videos can take a little time. Please wait instead of tapping Search again.</p>
 <p><b>Media not found:</b> The post may be deleted, restricted, unsupported or temporarily unavailable.</p>
 <p><b>Download does not start:</b> Check your internet connection and try again. You can also check your browser's download list.</p>
 <p><b>Preview is not loading:</b> Wait a moment and try again. Some media links expire or cannot be previewed.</p>
@@ -357,9 +357,9 @@ async function searchLink() {
   const ticker = setInterval(function () {
     const seconds = Math.floor((Date.now() - startedAt) / 1000);
     if (seconds >= 45) {
-      setMessage("Still working (" + seconds + "s). Large files and a waking server can take a little longer — please keep this page open.", false);
+      setMessage("Still working (" + seconds + "s). Large files can take a little longer — please keep this page open.", false);
     } else if (seconds >= 8) {
-      setMessage("Server is waking up (" + seconds + "s). The first request can take 30–60 seconds — please wait.", false);
+      setMessage("Getting your media (" + seconds + "s) — please wait.", false);
     }
   }, 1000);
 
