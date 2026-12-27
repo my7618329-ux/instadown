@@ -235,6 +235,8 @@ footer p{color:#c6c2d4;font-size:13px}
 "use strict";
 const BACKEND_URL = "https://orange-unit-7837.mohitstudio750.workers.dev/instagram/download";
 const REQUEST_TIMEOUT_MS = 120000;
+const MAX_ATTEMPTS = 3; // 1 try + 2 automatic retries on temporary 502 errors
+const RETRY_DELAYS_MS = [2000, 4000];
 const TOOLS = {
   video: {title: "Instagram Video Downloader", label: "Public Instagram video link", placeholder: "Paste public Instagram video link here", hint: "Paste a supported public Instagram video link to get started."},
   reels: {title: "Instagram Reels Downloader", label: "Public Instagram Reel link", placeholder: "Paste public Instagram Reel link here", hint: "Paste a supported public Instagram Reel link to get started."},
@@ -353,8 +355,10 @@ async function searchLink() {
   button.disabled = true;
   button.textContent = "SEARCHING...";
   const startedAt = Date.now();
+  let retrying = false;
   setMessage("Getting media preview. Please wait...", false);
   const ticker = setInterval(function () {
+    if (retrying) return; // keep the "trying again" message visible
     const seconds = Math.floor((Date.now() - startedAt) / 1000);
     if (seconds >= 45) {
       setMessage("Still working (" + seconds + "s). Large files can take a little longer — please keep this page open.", false);
@@ -363,24 +367,46 @@ async function searchLink() {
     }
   }, 1000);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
-
   try {
-    const response = await fetch(BACKEND_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({url: parsed.url, type: selected}),
-      signal: controller.signal
-    });
+    // Instagram sometimes answers with a temporary login wall (HTTP 502
+    // login_required / upstream error) and the same link works moments
+    // later, so retry those automatically. Private (403), invalid (400),
+    // not found (404), type mismatch (422) and rate limit (429) are final
+    // answers and are shown immediately without retrying.
+    let response = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
+      try {
+        response = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({url: parsed.url, type: selected}),
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
 
-    if (!response.ok) {
+      if (response.ok) break;
+
       let error = {};
       try { error = await response.json(); } catch (e) { /* non-JSON error */ }
-      if (response.status === 429) {
-        throw new Error(error.message || "Too many requests. Please wait a few minutes and try again.");
+      const retryable = response.status === 502;
+      if (!retryable || attempt === MAX_ATTEMPTS) {
+        if (response.status === 429) {
+          throw new Error(error.message || "Too many requests. Please wait a few minutes and try again.");
+        }
+        throw new Error(error.message || "Media could not be retrieved. Please check the link and try again.");
       }
-      throw new Error(error.message || "Media could not be retrieved. Please check the link and try again.");
+
+      retrying = true;
+      setMessage("Instagram is busy right now — trying again automatically (attempt " +
+        (attempt + 1) + " of " + MAX_ATTEMPTS + ")...", false);
+      await new Promise(function (resolve) {
+        setTimeout(resolve, RETRY_DELAYS_MS[attempt - 1] || 4000);
+      });
+      retrying = false;
     }
 
     const blob = await response.blob();
@@ -440,7 +466,6 @@ async function searchLink() {
     }
   } finally {
     clearInterval(ticker);
-    clearTimeout(timeout);
     button.disabled = false;
     button.textContent = "SEARCH";
   }
